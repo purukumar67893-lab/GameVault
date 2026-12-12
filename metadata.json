@@ -1,0 +1,6 @@
+{
+  "name": "GameVault",
+  "description": "GameVault — Curated PC gaming portal featuring top-rated titles, official downloads, system requirements, trailers, and catalog administration.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

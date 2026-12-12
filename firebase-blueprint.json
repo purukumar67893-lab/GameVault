@@ -1,0 +1,379 @@
+{
+  "entities": {
+    "Game": {
+      "title": "Game",
+      "description": "A PC game entry in the GameVault catalog with metadata, system requirements, and official authorized distribution links.",
+      "type": "object",
+      "properties": {
+        "slug": {
+          "type": "string",
+          "description": "URL-safe unique identifier slug",
+          "minLength": 2,
+          "maxLength": 120,
+          "pattern": "^[a-z0-9-]+$"
+        },
+        "title": {
+          "type": "string",
+          "description": "Display title of the game",
+          "minLength": 1,
+          "maxLength": 140
+        },
+        "shortDescription": {
+          "type": "string",
+          "description": "Concise card summary",
+          "minLength": 10,
+          "maxLength": 320
+        },
+        "description": {
+          "type": "string",
+          "description": "Full game overview and editorial review",
+          "minLength": 20,
+          "maxLength": 5000
+        },
+        "genre": {
+          "type": "string",
+          "description": "Primary game genre",
+          "enum": [
+            "Action",
+            "Adventure",
+            "Horror",
+            "Open World",
+            "Racing",
+            "RPG",
+            "Shooter",
+            "Simulation",
+            "Sports",
+            "Strategy",
+            "Survival",
+            "Indie",
+            "Multiplayer",
+            "Free to Play"
+          ]
+        },
+        "tags": {
+          "type": "array",
+          "description": "Up to 8 descriptive tags"
+        },
+        "releaseYear": {
+          "type": "integer",
+          "description": "Four-digit release year"
+        },
+        "releaseDate": {
+          "type": "string",
+          "description": "Human-readable release date",
+          "minLength": 4,
+          "maxLength": 40
+        },
+        "developer": {
+          "type": "string",
+          "description": "Development studio name",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "publisher": {
+          "type": "string",
+          "description": "Publisher name",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "rating": {
+          "type": "number",
+          "description": "Aggregate score out of 10"
+        },
+        "popularityScore": {
+          "type": "integer",
+          "description": "Popularity ranking score"
+        },
+        "fileSize": {
+          "type": "string",
+          "description": "Download footprint label",
+          "minLength": 2,
+          "maxLength": 40
+        },
+        "version": {
+          "type": "string",
+          "description": "Current authorized build version",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "updateNotes": {
+          "type": "string",
+          "description": "Latest patch notes and update details",
+          "maxLength": 1200
+        },
+        "coverImage": {
+          "type": "string",
+          "description": "Cover artwork URL or local asset path",
+          "maxLength": 600
+        },
+        "artTheme": {
+          "type": "string",
+          "description": "Fallback/illustrative art theme identifier",
+          "maxLength": 60
+        },
+        "screenshots": {
+          "type": "array",
+          "description": "Up to 8 gallery screenshot URLs"
+        },
+        "trailerUrl": {
+          "type": "string",
+          "description": "Official trailer embed or video URL",
+          "maxLength": 500
+        },
+        "platforms": {
+          "type": "array",
+          "description": "Supported PC platforms"
+        },
+        "officialDownloadUrl": {
+          "type": "string",
+          "description": "Primary authorized official download or storefront URL",
+          "minLength": 8,
+          "maxLength": 500
+        },
+        "authorizedMirrors": {
+          "type": "array",
+          "description": "Authorized official distribution mirrors (Steam, GOG, Epic, Publisher CDN)"
+        },
+        "sysReqMin": {
+          "type": "object",
+          "description": "Minimum PC system requirements"
+        },
+        "sysReqRec": {
+          "type": "object",
+          "description": "Recommended PC system requirements"
+        },
+        "installInstructions": {
+          "type": "string",
+          "description": "Official installation steps",
+          "maxLength": 2000
+        },
+        "checksumSha256": {
+          "type": "string",
+          "description": "SHA-256 verification digest for official installer",
+          "maxLength": 128
+        },
+        "isFeatured": {
+          "type": "boolean"
+        },
+        "isLatest": {
+          "type": "boolean"
+        },
+        "isPopular": {
+          "type": "boolean"
+        },
+        "isTrending": {
+          "type": "boolean"
+        },
+        "isRecentlyUpdated": {
+          "type": "boolean"
+        },
+        "isRecommended": {
+          "type": "boolean"
+        },
+        "createdBy": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "slug",
+        "title",
+        "shortDescription",
+        "description",
+        "genre",
+        "tags",
+        "releaseYear",
+        "releaseDate",
+        "developer",
+        "publisher",
+        "rating",
+        "popularityScore",
+        "fileSize",
+        "version",
+        "updateNotes",
+        "coverImage",
+        "artTheme",
+        "screenshots",
+        "trailerUrl",
+        "platforms",
+        "officialDownloadUrl",
+        "authorizedMirrors",
+        "sysReqMin",
+        "sysReqRec",
+        "installInstructions",
+        "checksumSha256",
+        "isFeatured",
+        "isLatest",
+        "isPopular",
+        "isTrending",
+        "isRecentlyUpdated",
+        "isRecommended",
+        "createdBy",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Category": {
+      "title": "Category",
+      "description": "Managed game genre/category metadata",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 60
+        },
+        "slug": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 60,
+          "pattern": "^[a-z0-9-]+$"
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "sortOrder": {
+          "type": "integer"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["name", "slug", "description", "sortOrder", "updatedAt"]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Authorized GameVault administrator",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "maxLength": 180
+        },
+        "displayName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "addedBy": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["email", "displayName", "addedBy", "createdAt"]
+    },
+    "Subscriber": {
+      "title": "Subscriber",
+      "description": "Newsletter subscription record (PII protected)",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 180,
+          "pattern": "^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["email", "createdAt"]
+    },
+    "ContactMessage": {
+      "title": "ContactMessage",
+      "description": "Support or partnership contact inquiry (PII protected)",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "email": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 180,
+          "pattern": "^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$"
+        },
+        "subject": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 160
+        },
+        "message": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 3000
+        },
+        "status": {
+          "type": "string",
+          "enum": ["new", "reviewed"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["name", "email", "subject", "message", "status", "createdAt"]
+    },
+    "CatalogMeta": {
+      "title": "CatalogMeta",
+      "description": "Sentinel metadata document for one-time catalog seeding",
+      "type": "object",
+      "properties": {
+        "seededBy": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "seededCount": {
+          "type": "integer"
+        },
+        "seededAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["seededBy", "seededCount", "seededAt"]
+    }
+  },
+  "firestore": {
+    "/games/{gameId}": {
+      "schema": { "$ref": "#/entities/Game" },
+      "description": "Publicly readable PC game catalog entries; writable only by verified admins."
+    },
+    "/categories/{categoryId}": {
+      "schema": { "$ref": "#/entities/Category" },
+      "description": "Publicly readable game categories; writable only by verified admins."
+    },
+    "/admins/{uid}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Authorized admin registry; readable and writable only by verified admins."
+    },
+    "/subscribers/{subscriberId}": {
+      "schema": { "$ref": "#/entities/Subscriber" },
+      "description": "Newsletter subscribers; public create with strict validation, read/delete strictly restricted to admins."
+    },
+    "/contactMessages/{messageId}": {
+      "schema": { "$ref": "#/entities/ContactMessage" },
+      "description": "Contact form inquiries; public create with status='new', read/update/delete strictly restricted to admins."
+    },
+    "/meta/{docId}": {
+      "schema": { "$ref": "#/entities/CatalogMeta" },
+      "description": "Seed sentinel metadata; readable and writable only by verified admins."
+    }
+  }
+}

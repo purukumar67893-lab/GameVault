@@ -1,0 +1,278 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Safety Net (Default-Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Core Primitives
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isVerified() && (
+        request.auth.token.email == 'purusinha6567890@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidUrl(url) {
+      return url is string && url.size() >= 1 && url.size() <= 600 && (
+        url.matches('^https://.*') ||
+        url.matches('^http://.*') ||
+        url.matches('^/.*')
+      );
+    }
+
+    function isValidOptionalUrl(url) {
+      return url is string && url.size() <= 600 && (
+        url == '' ||
+        url.matches('^https://.*') ||
+        url.matches('^http://.*') ||
+        url.matches('^/.*')
+      );
+    }
+
+    function isValidSysReq(req) {
+      return req is map
+        && req.keys().hasAll(['os', 'cpu', 'ram', 'gpu', 'storage'])
+        && req.keys().hasOnly(['os', 'cpu', 'ram', 'gpu', 'storage'])
+        && req.os is string && req.os.size() >= 2 && req.os.size() <= 120
+        && req.cpu is string && req.cpu.size() >= 2 && req.cpu.size() <= 160
+        && req.ram is string && req.ram.size() >= 2 && req.ram.size() <= 80
+        && req.gpu is string && req.gpu.size() >= 2 && req.gpu.size() <= 160
+        && req.storage is string && req.storage.size() >= 2 && req.storage.size() <= 80;
+    }
+
+    function isValidGame(data) {
+      return data.keys().hasAll([
+          'slug', 'title', 'shortDescription', 'description', 'genre', 'tags',
+          'releaseYear', 'releaseDate', 'developer', 'publisher', 'rating',
+          'popularityScore', 'fileSize', 'version', 'updateNotes', 'coverImage',
+          'artTheme', 'screenshots', 'trailerUrl', 'platforms',
+          'officialDownloadUrl', 'authorizedMirrors', 'sysReqMin', 'sysReqRec',
+          'installInstructions', 'checksumSha256',
+          'isFeatured', 'isLatest', 'isPopular', 'isTrending', 'isRecentlyUpdated', 'isRecommended',
+          'createdBy', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'slug', 'title', 'shortDescription', 'description', 'genre', 'tags',
+          'releaseYear', 'releaseDate', 'developer', 'publisher', 'rating',
+          'popularityScore', 'fileSize', 'version', 'updateNotes', 'coverImage',
+          'artTheme', 'screenshots', 'trailerUrl', 'platforms',
+          'officialDownloadUrl', 'authorizedMirrors', 'sysReqMin', 'sysReqRec',
+          'installInstructions', 'checksumSha256',
+          'isFeatured', 'isLatest', 'isPopular', 'isTrending', 'isRecentlyUpdated', 'isRecommended',
+          'createdBy', 'createdAt', 'updatedAt'
+        ])
+        && data.slug is string && data.slug.size() >= 2 && data.slug.size() <= 120 && data.slug.matches('^[a-z0-9\\-]+$')
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 140
+        && data.shortDescription is string && data.shortDescription.size() >= 10 && data.shortDescription.size() <= 320
+        && data.description is string && data.description.size() >= 20 && data.description.size() <= 5000
+        && data.genre is string && data.genre in ['Action', 'Adventure', 'Horror', 'Open World', 'Racing', 'RPG', 'Shooter', 'Simulation', 'Sports', 'Strategy', 'Survival', 'Indie', 'Multiplayer', 'Free to Play']
+        && data.tags is list && data.tags.size() <= 8 && (data.tags.size() == 0 || (data.tags[0] is string && data.tags[0].size() <= 40))
+        && data.releaseYear is int && data.releaseYear >= 1990 && data.releaseYear <= 2035
+        && data.releaseDate is string && data.releaseDate.size() >= 4 && data.releaseDate.size() <= 40
+        && data.developer is string && data.developer.size() >= 1 && data.developer.size() <= 120
+        && data.publisher is string && data.publisher.size() >= 1 && data.publisher.size() <= 120
+        && (data.rating is int || data.rating is float) && data.rating >= 0 && data.rating <= 10
+        && data.popularityScore is int && data.popularityScore >= 0 && data.popularityScore <= 1000000
+        && data.fileSize is string && data.fileSize.size() >= 2 && data.fileSize.size() <= 40
+        && data.version is string && data.version.size() >= 1 && data.version.size() <= 40
+        && data.updateNotes is string && data.updateNotes.size() <= 1200
+        && isValidOptionalUrl(data.coverImage)
+        && data.artTheme is string && data.artTheme.size() <= 60
+        && data.screenshots is list && data.screenshots.size() <= 8 && (data.screenshots.size() == 0 || isValidUrl(data.screenshots[0]))
+        && isValidOptionalUrl(data.trailerUrl)
+        && data.platforms is list && data.platforms.size() >= 1 && data.platforms.size() <= 6 && data.platforms[0] is string && data.platforms[0].size() <= 50
+        && isValidUrl(data.officialDownloadUrl)
+        && data.authorizedMirrors is list && data.authorizedMirrors.size() <= 6 && (
+          data.authorizedMirrors.size() == 0 || (
+            data.authorizedMirrors[0] is map
+            && data.authorizedMirrors[0].keys().hasAll(['label', 'url'])
+            && data.authorizedMirrors[0].label is string && data.authorizedMirrors[0].label.size() <= 80
+            && isValidUrl(data.authorizedMirrors[0].url)
+          )
+        )
+        && isValidSysReq(data.sysReqMin)
+        && isValidSysReq(data.sysReqRec)
+        && data.installInstructions is string && data.installInstructions.size() <= 2000
+        && data.checksumSha256 is string && data.checksumSha256.size() <= 128
+        && data.isFeatured is bool
+        && data.isLatest is bool
+        && data.isPopular is bool
+        && data.isTrending is bool
+        && data.isRecentlyUpdated is bool
+        && data.isRecommended is bool
+        && data.createdBy is string && data.createdBy.size() >= 1 && data.createdBy.size() <= 128
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidCategory(data) {
+      return data.keys().hasAll(['name', 'slug', 'description', 'sortOrder', 'updatedAt'])
+        && data.keys().hasOnly(['name', 'slug', 'description', 'sortOrder', 'updatedAt'])
+        && data.name is string && data.name.size() >= 2 && data.name.size() <= 60
+        && data.slug is string && data.slug.size() >= 2 && data.slug.size() <= 60 && data.slug.matches('^[a-z0-9\\-]+$')
+        && data.description is string && data.description.size() <= 300
+        && data.sortOrder is int && data.sortOrder >= 0 && data.sortOrder <= 100
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAdminUser(data) {
+      return data.keys().hasAll(['email', 'displayName', 'addedBy', 'createdAt'])
+        && data.keys().hasOnly(['email', 'displayName', 'addedBy', 'createdAt'])
+        && data.email is string && data.email.size() >= 5 && data.email.size() <= 180 && data.email.matches('^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$')
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 120
+        && data.addedBy is string && data.addedBy.size() >= 1 && data.addedBy.size() <= 128
+        && data.createdAt is timestamp;
+    }
+
+    function isValidSubscriber(data) {
+      return data.keys().hasAll(['email', 'createdAt'])
+        && data.keys().hasOnly(['email', 'createdAt'])
+        && data.email is string && data.email.size() >= 5 && data.email.size() <= 180 && data.email.matches('^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$')
+        && data.createdAt is timestamp;
+    }
+
+    function isValidContactMessage(data) {
+      return data.keys().hasAll(['name', 'email', 'subject', 'message', 'status', 'createdAt'])
+        && data.keys().hasOnly(['name', 'email', 'subject', 'message', 'status', 'createdAt'])
+        && data.name is string && data.name.size() >= 2 && data.name.size() <= 100
+        && data.email is string && data.email.size() >= 5 && data.email.size() <= 180 && data.email.matches('^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$')
+        && data.subject is string && data.subject.size() >= 2 && data.subject.size() <= 160
+        && data.message is string && data.message.size() >= 10 && data.message.size() <= 3000
+        && data.status is string && data.status in ['new', 'reviewed']
+        && data.createdAt is timestamp;
+    }
+
+    function isValidCatalogMeta(data) {
+      return data.keys().hasAll(['seededBy', 'seededCount', 'seededAt'])
+        && data.keys().hasOnly(['seededBy', 'seededCount', 'seededAt'])
+        && data.seededBy is string && data.seededBy.size() >= 1 && data.seededBy.size() <= 128
+        && data.seededCount is int && data.seededCount >= 1 && data.seededCount <= 50
+        && data.seededAt is timestamp;
+    }
+
+    // Public PC Game Catalog
+    match /games/{gameId} {
+      allow get: if isValidId(gameId);
+      allow list: if resource.data.title is string;
+      allow create: if isValidId(gameId)
+        && isAdmin()
+        && isValidGame(incoming())
+        && incoming().createdBy == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(gameId)
+        && isAdmin()
+        && isValidGame(incoming())
+        && incoming().createdBy == existing().createdBy
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'isFeatured', 'isLatest', 'isPopular', 'isTrending', 'isRecentlyUpdated', 'isRecommended', 'updatedAt'
+          ]) ||
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'slug', 'title', 'shortDescription', 'description', 'genre', 'tags',
+            'releaseYear', 'releaseDate', 'developer', 'publisher', 'rating',
+            'popularityScore', 'fileSize', 'version', 'updateNotes', 'coverImage',
+            'artTheme', 'screenshots', 'trailerUrl', 'platforms',
+            'officialDownloadUrl', 'authorizedMirrors', 'sysReqMin', 'sysReqRec',
+            'installInstructions', 'checksumSha256',
+            'isFeatured', 'isLatest', 'isPopular', 'isTrending', 'isRecentlyUpdated', 'isRecommended',
+            'updatedAt'
+          ])
+        );
+      allow delete: if isValidId(gameId) && isAdmin();
+    }
+
+    // Managed Categories
+    match /categories/{categoryId} {
+      allow get: if isValidId(categoryId);
+      allow list: if resource.data.name is string;
+      allow create, update: if isValidId(categoryId)
+        && isAdmin()
+        && isValidCategory(incoming())
+        && incoming().updatedAt == request.time;
+      allow delete: if isValidId(categoryId) && isAdmin();
+    }
+
+    // Admin Users
+    match /admins/{uid} {
+      allow get: if isValidId(uid) && (isAdmin() || (isSignedIn() && request.auth.uid == uid));
+      allow list: if isAdmin();
+      allow create: if isValidId(uid)
+        && isAdmin()
+        && isValidAdminUser(incoming())
+        && incoming().addedBy == request.auth.uid
+        && incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isValidId(uid) && isAdmin() && uid != request.auth.uid;
+    }
+
+    // Newsletter Subscribers (PII Isolated to Admins)
+    match /subscribers/{subscriberId} {
+      allow get: if isValidId(subscriberId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidId(subscriberId)
+        && isValidSubscriber(incoming())
+        && incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isValidId(subscriberId) && isAdmin();
+    }
+
+    // Contact Inquiries (PII Isolated to Admins)
+    match /contactMessages/{messageId} {
+      allow get: if isValidId(messageId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidId(messageId)
+        && isValidContactMessage(incoming())
+        && incoming().status == 'new'
+        && incoming().createdAt == request.time;
+      allow update: if isValidId(messageId)
+        && isAdmin()
+        && isValidContactMessage(incoming())
+        && incoming().name == existing().name
+        && incoming().email == existing().email
+        && incoming().subject == existing().subject
+        && incoming().message == existing().message
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status']);
+      allow delete: if isValidId(messageId) && isAdmin();
+    }
+
+    // One-Time Catalog Seed Metadata
+    match /meta/{docId} {
+      allow get: if isValidId(docId) && isAdmin();
+      allow list: if false;
+      allow create: if isValidId(docId)
+        && isAdmin()
+        && isValidCatalogMeta(incoming())
+        && incoming().seededBy == request.auth.uid
+        && incoming().seededAt == request.time;
+      allow update, delete: if false;
+    }
+  }
+}
