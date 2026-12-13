@@ -49,20 +49,42 @@ export function GameCoverArt({
   artTheme = '',
   className = '',
 }: GameCoverArtProps) {
+  const [activeSrc, setActiveSrc] = useState(src || '');
+  const [retryStep, setRetryStep] = useState(0);
   const [imgFailed, setImgFailed] = useState(false);
 
   useEffect(() => {
+    setActiveSrc(src || '');
+    setRetryStep(0);
     setImgFailed(false);
   }, [src]);
 
-  if (src && !imgFailed) {
+  const handleImageError = () => {
+    const appMatch = /\/apps\/(\d+)\//.exec(activeSrc || src || '');
+    if (appMatch) {
+      const appid = appMatch[1];
+      if (retryStep === 0) {
+        setRetryStep(1);
+        setActiveSrc(`https://cdn.cloudflare.steamstatic.com/steam/apps/${appid}/header.jpg`);
+        return;
+      }
+      if (retryStep === 1) {
+        setRetryStep(2);
+        setActiveSrc(`https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/${appid}/capsule_616x353.jpg`);
+        return;
+      }
+    }
+    setImgFailed(true);
+  };
+
+  if (activeSrc && !imgFailed) {
     return (
       <img
-        src={src}
+        src={activeSrc}
         alt={alt}
         referrerPolicy="no-referrer"
         loading="lazy"
-        onError={() => setImgFailed(true)}
+        onError={handleImageError}
         className={`w-full h-full object-cover ${className}`}
       />
     );

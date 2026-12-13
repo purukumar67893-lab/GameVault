@@ -178,6 +178,87 @@ type GenreName = (typeof VALID_GENRES)[number];
 
 const STEAMSPY_TAG_GENRES = new Set(['Horror', 'Open World', 'Shooter', 'Survival', 'Multiplayer']);
 
+const STEAM_GENRE_TAG_IDS: Record<GenreName, number> = {
+  Action: 19,
+  Adventure: 21,
+  Horror: 1667,
+  'Open World': 1695,
+  Racing: 699,
+  RPG: 122,
+  Shooter: 1774,
+  Simulation: 599,
+  Sports: 701,
+  Strategy: 9,
+  Survival: 1662,
+  Indie: 492,
+  Multiplayer: 3859,
+  'Free to Play': 113,
+};
+
+const WORLD_TOP_PC_GAMES: Array<{
+  appid: number;
+  name: string;
+  genre: GenreName;
+  genresList?: GenreName[];
+  featured?: boolean;
+  trending?: boolean;
+  updated?: boolean;
+}> = [
+  { appid: 12210, name: 'Grand Theft Auto IV: The Complete Edition', genre: 'Open World', genresList: ['Open World', 'Action', 'Adventure'], featured: true, trending: true },
+  { appid: 271590, name: 'Grand Theft Auto V', genre: 'Open World', genresList: ['Open World', 'Action', 'Multiplayer'], featured: true, trending: true, updated: true },
+  { appid: 1174180, name: 'Red Dead Redemption 2', genre: 'Open World', genresList: ['Open World', 'Action', 'Adventure'], featured: true, trending: true },
+  { appid: 1091500, name: 'Cyberpunk 2077', genre: 'RPG', genresList: ['RPG', 'Open World', 'Action'], featured: true, trending: true, updated: true },
+  { appid: 1245620, name: 'ELDEN RING', genre: 'RPG', genresList: ['RPG', 'Action', 'Open World'], featured: true, trending: true, updated: true },
+  { appid: 2358720, name: 'Black Myth: Wukong', genre: 'Action', genresList: ['Action', 'RPG', 'Adventure'], featured: true, trending: true, updated: true },
+  { appid: 1593500, name: 'God of War', genre: 'Action', genresList: ['Action', 'Adventure'], featured: true, trending: true },
+  { appid: 2322010, name: 'God of War Ragnarök', genre: 'Action', genresList: ['Action', 'Adventure'], trending: true, updated: true },
+  { appid: 1817070, name: "Marvel's Spider-Man Remastered", genre: 'Open World', genresList: ['Open World', 'Action', 'Adventure'], trending: true },
+  { appid: 1817190, name: "Marvel's Spider-Man: Miles Morales", genre: 'Open World', genresList: ['Open World', 'Action'] },
+  { appid: 292030, name: 'The Witcher 3: Wild Hunt', genre: 'RPG', genresList: ['RPG', 'Open World', 'Adventure'], trending: true },
+  { appid: 814380, name: 'Sekiro: Shadows Die Twice', genre: 'Action', genresList: ['Action', 'Adventure'], trending: true },
+  { appid: 374320, name: 'DARK SOULS III', genre: 'RPG', genresList: ['RPG', 'Action'] },
+  { appid: 990080, name: 'Hogwarts Legacy', genre: 'Open World', genresList: ['Open World', 'RPG', 'Adventure'], trending: true },
+  { appid: 2215430, name: 'Ghost of Tsushima DIRECTOR’S CUT', genre: 'Open World', genresList: ['Open World', 'Action', 'Adventure'], trending: true, updated: true },
+  { appid: 1888930, name: 'The Last of Us Part I', genre: 'Adventure', genresList: ['Adventure', 'Action', 'Survival'] },
+  { appid: 1659420, name: 'UNCHARTED: Legacy of Thieves Collection', genre: 'Adventure', genresList: ['Adventure', 'Action'] },
+  { appid: 1151640, name: 'Horizon Zero Dawn Complete Edition', genre: 'Open World', genresList: ['Open World', 'RPG', 'Action'] },
+  { appid: 2420110, name: 'Horizon Forbidden West Complete Edition', genre: 'Open World', genresList: ['Open World', 'RPG', 'Adventure'], updated: true },
+  { appid: 1259420, name: 'Days Gone', genre: 'Survival', genresList: ['Survival', 'Open World', 'Action'] },
+  { appid: 534380, name: 'Dying Light 2 Stay Human: Reloaded Edition', genre: 'Horror', genresList: ['Horror', 'Survival', 'Open World'], updated: true },
+  { appid: 1222140, name: 'Detroit: Become Human', genre: 'Adventure', genresList: ['Adventure'] },
+  { appid: 2124490, name: 'SILENT HILL 2', genre: 'Horror', genresList: ['Horror', 'Adventure'], trending: true },
+  { appid: 2050650, name: 'Resident Evil 4', genre: 'Horror', genresList: ['Horror', 'Action', 'Shooter'], trending: true },
+  { appid: 1196590, name: 'Resident Evil Village', genre: 'Horror', genresList: ['Horror', 'Action'] },
+  { appid: 418370, name: 'Resident Evil 7 Biohazard', genre: 'Horror', genresList: ['Horror', 'Survival'] },
+  { appid: 739630, name: 'Phasmophobia', genre: 'Horror', genresList: ['Horror', 'Multiplayer'], updated: true },
+  { appid: 1623730, name: 'Palworld', genre: 'Survival', genresList: ['Survival', 'Open World', 'Multiplayer'], trending: true, updated: true },
+  { appid: 1086940, name: "Baldur's Gate 3", genre: 'RPG', genresList: ['RPG', 'Strategy', 'Adventure'], trending: true, updated: true },
+  { appid: 1551360, name: 'Forza Horizon 5', genre: 'Racing', genresList: ['Racing', 'Open World', 'Simulation'], trending: true, updated: true },
+  { appid: 1293830, name: 'Forza Horizon 4', genre: 'Racing', genresList: ['Racing', 'Open World'] },
+  { appid: 284160, name: 'BeamNG.drive', genre: 'Racing', genresList: ['Racing', 'Simulation'], updated: true },
+  { appid: 227300, name: 'Euro Truck Simulator 2', genre: 'Simulation', genresList: ['Simulation', 'Open World'], updated: true },
+  { appid: 1778820, name: 'TEKKEN 8', genre: 'Action', genresList: ['Action', 'Multiplayer'] },
+  { appid: 1364780, name: 'Street Fighter 6', genre: 'Action', genresList: ['Action', 'Multiplayer'] },
+  { appid: 264710, name: 'Subnautica', genre: 'Survival', genresList: ['Survival', 'Open World', 'Adventure'] },
+  { appid: 1326470, name: 'Sons Of The Forest', genre: 'Survival', genresList: ['Survival', 'Horror', 'Multiplayer'], updated: true },
+  { appid: 367520, name: 'Hollow Knight', genre: 'Indie', genresList: ['Indie', 'Action', 'Adventure'] },
+  { appid: 892970, name: 'Valheim', genre: 'Survival', genresList: ['Survival', 'Open World', 'Multiplayer'] },
+  { appid: 252490, name: 'Rust', genre: 'Survival', genresList: ['Survival', 'Multiplayer', 'Open World'], updated: true },
+  { appid: 730, name: 'Counter-Strike 2', genre: 'Shooter', genresList: ['Shooter', 'Multiplayer', 'Free to Play'], trending: true, updated: true },
+  { appid: 550, name: 'Left 4 Dead 2', genre: 'Shooter', genresList: ['Shooter', 'Horror', 'Multiplayer'] },
+  { appid: 782330, name: 'DOOM Eternal', genre: 'Shooter', genresList: ['Shooter', 'Action'] },
+  { appid: 413150, name: 'Stardew Valley', genre: 'Indie', genresList: ['Indie', 'Simulation', 'RPG'] },
+  { appid: 105600, name: 'Terraria', genre: 'Indie', genresList: ['Indie', 'Survival', 'Adventure'] },
+  { appid: 2246340, name: 'Monster Hunter Wilds', genre: 'Action', genresList: ['Action', 'RPG', 'Multiplayer'], trending: true, updated: true },
+  { appid: 1771300, name: 'Kingdom Come: Deliverance II', genre: 'RPG', genresList: ['RPG', 'Open World', 'Adventure'], trending: true, updated: true },
+  { appid: 1627720, name: 'Lies of P', genre: 'Action', genresList: ['Action', 'RPG'] },
+  { appid: 307690, name: 'Sleeping Dogs: Definitive Edition', genre: 'Open World', genresList: ['Open World', 'Action'] },
+  { appid: 1030840, name: 'Mafia: Definitive Edition', genre: 'Action', genresList: ['Action', 'Open World', 'Adventure'] },
+  { appid: 208650, name: 'Batman: Arkham Knight', genre: 'Action', genresList: ['Action', 'Open World', 'Adventure'] },
+  { appid: 2669320, name: 'EA SPORTS FC 25', genre: 'Sports', genresList: ['Sports', 'Simulation', 'Multiplayer'], trending: true },
+  { appid: 289070, name: "Sid Meier's Civilization VI", genre: 'Strategy', genresList: ['Strategy', 'Simulation'] },
+];
+
 function slugifyTitle(title: string, appid: number): string {
   const clean = title
     .toLowerCase()
@@ -740,20 +821,33 @@ async function startServer() {
       const seenIds = new Set<string>();
 
       if (pageNum >= 2) {
-        // Unlimited worldwide catalog paging via Steam global search + SteamSpy pagination
+        // Unlimited worldwide catalog paging via Steam global tag/topsellers search
         const startOffset = (pageNum - 1) * 45;
-        const termParam =
-          rawGenre !== 'All' && VALID_GENRES.includes(rawGenre as GenreName)
-            ? encodeURIComponent(rawGenre)
-            : '';
-        const sortParam = rawCollection === 'latest' ? 'Released_DESC' : 'Reviews_DESC';
         const genreHint: GenreName =
           rawGenre !== 'All' && VALID_GENRES.includes(rawGenre as GenreName)
             ? (rawGenre as GenreName)
             : 'Action';
+        const tagId =
+          rawGenre !== 'All' && VALID_GENRES.includes(rawGenre as GenreName)
+            ? STEAM_GENRE_TAG_IDS[genreHint]
+            : null;
+
+        const searchParams = new URLSearchParams({
+          start: String(startOffset),
+          count: '45',
+          category1: '998',
+          json: '1',
+        });
+        if (tagId) {
+          searchParams.set('tags', String(tagId));
+        } else if (rawCollection === 'latest') {
+          searchParams.set('sort_by', 'Released_DESC');
+        } else {
+          searchParams.set('filter', 'topsellers');
+        }
 
         const steamPage = await fetchJsonSafe<SteamReleasedSearchResponse>(
-          `https://store.steampowered.com/search/results/?term=${termParam}&start=${startOffset}&count=45&sort_by=${sortParam}&category1=998&json=1`
+          `https://store.steampowered.com/search/results/?${searchParams.toString()}`
         );
 
         const rawPageItems: ReturnType<typeof normalizeSteamSpyGame>[] = [];
@@ -765,10 +859,13 @@ async function startServer() {
           seenIds.add(`steam-${appid}`);
           rawPageItems.push(
             normalizeSteamSpyGame(
-              { appid, name: title, positive: 88, negative: 12, ccu: 8000 - idx * 50 },
+              { appid, name: title, positive: 90, negative: 10, ccu: 10000 - idx * 50 },
               genreHint,
               {
-                isPopular: rawCollection !== 'latest',
+                isPopular: true,
+                isTrending: true,
+                isRecommended: true,
+                isRecentlyUpdated: idx % 2 === 0,
                 isLatest: rawCollection === 'latest',
                 coverImage: item.logo || undefined,
               }
@@ -780,7 +877,7 @@ async function startServer() {
         const payload = {
           games: enriched,
           syncedAt: new Date().toISOString(),
-          hasMore: enriched.length >= 20,
+          hasMore: enriched.length >= 15,
         };
         setCached(cacheKey, payload);
         res.json({ ...payload, cached: false });
@@ -789,13 +886,17 @@ async function startServer() {
 
       if (rawGenre !== 'All' && VALID_GENRES.includes(rawGenre as GenreName)) {
         const genre = rawGenre as GenreName;
-        const endpoint = STEAMSPY_TAG_GENRES.has(genre)
+        const tagId = STEAM_GENRE_TAG_IDS[genre];
+        const spyEndpoint = STEAMSPY_TAG_GENRES.has(genre)
           ? `https://steamspy.com/api.php?request=tag&tag=${encodeURIComponent(genre)}`
           : `https://steamspy.com/api.php?request=genre&genre=${encodeURIComponent(genre)}`;
 
-        const [dailyNew, spyData] = await Promise.all([
+        const [dailyNew, steamTagged, spyData] = await Promise.all([
           fetchDailyNewReleases(),
-          fetchJsonSafe<Record<string, SteamSpyEntry>>(endpoint),
+          fetchJsonSafe<SteamReleasedSearchResponse>(
+            `https://store.steampowered.com/search/results/?tags=${tagId}&start=0&count=45&category1=998&json=1`
+          ),
+          fetchJsonSafe<Record<string, SteamSpyEntry>>(spyEndpoint),
         ]);
 
         for (const item of dailyNew) {
@@ -808,6 +909,52 @@ async function startServer() {
         }
 
         const genreBatch: ReturnType<typeof normalizeSteamSpyGame>[] = [];
+        // Include matching SteamRIP-style top blockbusters in this genre first
+        WORLD_TOP_PC_GAMES.forEach((topItem, idx) => {
+          const matchesGenre = topItem.genre === genre || topItem.genresList?.includes(genre);
+          if (!matchesGenre) return;
+          const idKey = `steam-${topItem.appid}`;
+          if (seenIds.has(idKey)) return;
+          seenIds.add(idKey);
+          genreBatch.push({
+            ...normalizeSteamSpyGame(
+              { appid: topItem.appid, name: topItem.name, positive: 96, negative: 4, ccu: 45000 - idx * 300 },
+              genre,
+              {
+                isFeatured: Boolean(topItem.featured),
+                isPopular: true,
+                isTrending: Boolean(topItem.trending),
+                isRecentlyUpdated: Boolean(topItem.updated),
+                isRecommended: true,
+              }
+            ),
+            genresList: topItem.genresList || [genre],
+          });
+        });
+
+        // Add live Steam Store tag-filtered hits
+        (steamTagged?.items || []).forEach((item, idx) => {
+          const appMatch = /\/apps\/(\d+)\//.exec(item.logo || '');
+          const appid = appMatch ? Number(appMatch[1]) : 0;
+          const title = (item.name || '').trim();
+          const idKey = `steam-${appid}`;
+          if (!appid || !title || seenIds.has(idKey)) return;
+          seenIds.add(idKey);
+          genreBatch.push(
+            normalizeSteamSpyGame(
+              { appid, name: title, positive: 92, negative: 8, ccu: 20000 - idx * 200 },
+              genre,
+              {
+                isPopular: true,
+                isTrending: idx < 12,
+                isRecentlyUpdated: idx % 2 === 0,
+                isRecommended: idx < 15,
+                coverImage: item.logo || undefined,
+              }
+            )
+          );
+        });
+
         if (spyData) {
           const entries = Object.values(spyData).slice(0, 60);
           entries.forEach((entry, idx) => {
@@ -830,9 +977,12 @@ async function startServer() {
         const enrichedGenreBatch = await enrichGamesWithSteamStore(genreBatch);
         results.push(...enrichedGenreBatch);
       } else {
-        // Put today's live New Releases at the very top of global browse!
-        const [dailyNew, featuredCat, spyTop2w, spyForever] = await Promise.all([
+        // Put today's live New Releases at the very top, followed by curated Worldwide Top PC Blockbusters (GTA IV, GTA V, RDR2, etc.) + Steam Topsellers + SteamSpy!
+        const [dailyNew, steamTopSellers, featuredCat, spyTop2w, spyForever] = await Promise.all([
           fetchDailyNewReleases(),
+          fetchJsonSafe<SteamReleasedSearchResponse>(
+            'https://store.steampowered.com/search/results/?filter=topsellers&start=0&count=45&category1=998&json=1'
+          ),
           fetchJsonSafe<{
             top_sellers?: { items?: SteamFeaturedItem[] };
           }>('https://store.steampowered.com/api/featuredcategories?l=english&cc=US'),
@@ -850,11 +1000,56 @@ async function startServer() {
           results.push(item);
         }
 
+        const globalBatch: ReturnType<typeof normalizeSteamSpyGame>[] = [];
+
+        // Curated SteamRIP-style Top Games catalog (includes GTA IV 12210 & worldwide top PC hits)
+        WORLD_TOP_PC_GAMES.forEach((topItem, idx) => {
+          const idKey = `steam-${topItem.appid}`;
+          if (seenIds.has(idKey)) return;
+          seenIds.add(idKey);
+          globalBatch.push({
+            ...normalizeSteamSpyGame(
+              { appid: topItem.appid, name: topItem.name, positive: 96, negative: 4, ccu: 60000 - idx * 400 },
+              topItem.genre,
+              {
+                isPopular: true,
+                isFeatured: Boolean(topItem.featured),
+                isTrending: Boolean(topItem.trending),
+                isRecentlyUpdated: Boolean(topItem.updated),
+                isRecommended: true,
+                releaseTimestamp: 1734000000000 - idx * 3600_000,
+              }
+            ),
+            genresList: topItem.genresList || [topItem.genre],
+          });
+        });
+
+        // Live Steam global top sellers
+        (steamTopSellers?.items || []).forEach((item, idx) => {
+          const appMatch = /\/apps\/(\d+)\//.exec(item.logo || '');
+          const appid = appMatch ? Number(appMatch[1]) : 0;
+          const title = (item.name || '').trim();
+          const idKey = `steam-${appid}`;
+          if (!appid || !title || seenIds.has(idKey)) return;
+          seenIds.add(idKey);
+          globalBatch.push(
+            normalizeSteamSpyGame(
+              { appid, name: title, positive: 93, negative: 7, ccu: 40000 - idx * 300 },
+              'Action',
+              {
+                isPopular: true,
+                isTrending: idx < 20,
+                isRecommended: true,
+                coverImage: item.logo || undefined,
+              }
+            )
+          );
+        });
+
         const topSellerIds = new Set<number>(
           (featuredCat?.top_sellers?.items || []).map((i) => i.id)
         );
 
-        const globalBatch: ReturnType<typeof normalizeSteamSpyGame>[] = [];
         for (const item of featuredCat?.top_sellers?.items || []) {
           const idKey = `steam-${item.id}`;
           if (!item.id || seenIds.has(idKey)) continue;
@@ -875,8 +1070,8 @@ async function startServer() {
         }
 
         const mergedSpy = [
-          ...Object.values(spyTop2w || {}).slice(0, 40),
-          ...Object.values(spyForever || {}).slice(0, 40),
+          ...Object.values(spyTop2w || {}).slice(0, 45),
+          ...Object.values(spyForever || {}).slice(0, 45),
         ];
 
         mergedSpy.forEach((entry, idx) => {

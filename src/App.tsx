@@ -207,6 +207,25 @@ export default function App() {
     return unsubscribe;
   }, []);
 
+  // Automatically stream next batch of real PC games when user pages near the end (unlimited library)
+  useEffect(() => {
+    if (searchQuery.trim().length > 0 || loadingLive || loadingMoreLive || !hasMoreLive) {
+      return;
+    }
+    const approxTotalPages = Math.max(1, Math.ceil(liveBrowseGames.length / 12));
+    if (liveBrowseGames.length > 0 && currentPage >= Math.max(2, approxTotalPages - 1)) {
+      void handleLoadMoreLive();
+    }
+  }, [
+    currentPage,
+    handleLoadMoreLive,
+    hasMoreLive,
+    liveBrowseGames.length,
+    loadingLive,
+    loadingMoreLive,
+    searchQuery,
+  ]);
+
   // Merge Daily New Releases first, followed by Firestore curated games, Live Browse, and Live Search without duplicates
   const allGames = useMemo(() => {
     const map = new Map<string, Game>();
